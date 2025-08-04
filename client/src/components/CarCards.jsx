@@ -1,6 +1,7 @@
 import React from 'react';
 import { assets } from '../assets/assets';
 import { useNavigate } from 'react-router-dom';
+import { formatPrice } from '../services/api.js';
 
 const CarCards = ({ car }) => {
   const navigate = useNavigate();
@@ -21,7 +22,7 @@ const CarCards = ({ car }) => {
           </span>
         )}
         <div className="absolute bottom-2 right-2 bg-black/70 text-white px-3 py-1 rounded text-sm backdrop-blur-sm">
-          ${car.pricePerDay}
+          {formatPrice(car.pricePerDay)}
           <span className="text-xs text-gray-300"> / day</span>
         </div>
       </div>

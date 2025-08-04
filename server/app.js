@@ -5,6 +5,8 @@ import { connect } from "mongoose";
 import connectDB from "./configs/db.js";
 import userRouter from "./Routes/userRouter.js";
 import ownerRouter from "./Routes/ownerRouter.js";
+import carRouter from "./Routes/carRouter.js";
+import bookingRouter from "./Routes/bookingRouter.js";
 
 //initialize express app
 const app=express();
@@ -17,10 +19,12 @@ app.use(cors());
 app.use(express.json());
 
 app.get('/',(req,res)=>{
-    res.send('Welcome to the API');
+    res.send('Welcome to the BookMyCar API');
 })
 app.use('/api/user', userRouter);
-app.use('/api/owner',ownerRouter); 
+app.use('/api/owner',ownerRouter);
+app.use('/api/cars', carRouter);
+app.use('/api/bookings', bookingRouter); 
 
 const PORT=process.env.PORT || 5000;
 app.listen(PORT,()=>{

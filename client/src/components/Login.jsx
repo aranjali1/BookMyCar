@@ -1,14 +1,42 @@
 import React, { useState } from 'react';
+import { useAuth } from '../context/AuthContext.jsx';
 
 const Login = ({ setShowLogin }) => {
   const [state, setState] = useState('login');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  
+  const { login, register } = useAuth();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    // Handle login/signup logic
+    setLoading(true);
+    setError('');
+
+    try {
+      let response;
+      if (state === 'signup') {
+        // Registration
+        response = await register({ name, email, password });
+      } else {
+        // Login
+        response = await login({ email, password });
+      }
+      
+      if (response.success) {
+        setShowLogin(false);
+      } else {
+        setError(response.message || 'Authentication failed');
+      }
+    } catch (err) {
+      setError('An error occurred. Please try again.');
+      console.error('Auth error:', err);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -24,6 +52,12 @@ const Login = ({ setShowLogin }) => {
         <h2 className="text-xl font-semibold text-center">
           {state === 'login' ? 'Login to your account' : 'Create an account'}
         </h2>
+
+        {error && (
+          <div className="p-3 bg-red-500/10 border border-red-500/20 rounded-md text-red-400 text-sm">
+            {error}
+          </div>
+        )}
 
         {state === 'signup' && (
           <div>
@@ -89,9 +123,10 @@ const Login = ({ setShowLogin }) => {
 
         <button
           type="submit"
-          className="w-full py-2 mt-1 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-md transition"
+          disabled={loading}
+          className="w-full py-2 mt-1 bg-indigo-600 hover:bg-indigo-700 disabled:bg-indigo-400 text-white font-semibold rounded-md transition"
         >
-          {state === 'signup' ? 'Create Account' : 'Login'}
+          {loading ? 'Processing...' : (state === 'signup' ? 'Create Account' : 'Login')}
         </button>
       </form>
     </div>

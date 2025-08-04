@@ -6,12 +6,12 @@ import Banner from '../components/Banner'
 import Testimonial from '../components/Testimonial'
 import Newsletter from '../components/Newsletter'
 
-const Home = () => {
+const Home = ({ setShowLogin }) => {
   return (
     <div>
         <Hero/>
         <Featured/>
-        <Banner/>
+        <Banner setShowLogin={setShowLogin}/>
         <Testimonial/>
         <Newsletter/>
     </div>

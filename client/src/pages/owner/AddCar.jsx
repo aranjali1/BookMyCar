@@ -1,25 +1,84 @@
 import React, { useState } from 'react'
 import { assets } from '../../assets/assets'
 import Title from '../../components/Title'
+import { carAPI } from '../../services/api.js'
+import { useNavigate } from 'react-router-dom'
 
 const AddCar = () => {
   const [image, setImage] = useState(null)
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
+  const [success, setSuccess] = useState('')
+  const navigate = useNavigate()
+  
   const [car, setCar] = useState({
     brand: '',
     model: '',
-    year: 0,
-    pricePerDay: 0,
+    year: '',
+    pricePerDay: '',
     category: '',
     transmission: '',
     fuel_type: '',
-    seating_capacity: 0,
+    seating_capacity: '',
     location: '',
     description: '',
+    isAvailable: true,
   })
 
   const handleSubmit = async (e) => {
     e.preventDefault()
-    // handle submit
+    setLoading(true)
+    setError('')
+    setSuccess('')
+
+    // Validate required fields
+    if (!image) {
+      setError('Please upload a car image')
+      setLoading(false)
+      return
+    }
+
+    if (!car.brand || !car.model || !car.year || !car.pricePerDay || !car.category || 
+        !car.transmission || !car.fuel_type || !car.seating_capacity || !car.location || !car.description) {
+      setError('Please fill in all required fields')
+      setLoading(false)
+      return
+    }
+
+    try {
+      const response = await carAPI.addCar(car, image)
+      
+      if (response.success) {
+        setSuccess('Car added successfully!')
+        // Reset form
+        setCar({
+          brand: '',
+          model: '',
+          year: '',
+          pricePerDay: '',
+          category: '',
+          transmission: '',
+          fuel_type: '',
+          seating_capacity: '',
+          location: '',
+          description: '',
+          isAvailable: true,
+        })
+        setImage(null)
+        
+        // Redirect to manage cars after 2 seconds
+        setTimeout(() => {
+          navigate('/owner/manage-cars')
+        }, 2000)
+      } else {
+        setError(response.message || 'Failed to add car')
+      }
+    } catch (err) {
+      setError('An error occurred. Please try again.')
+      console.error('Add car error:', err)
+    } finally {
+      setLoading(false)
+    }
   }
 
   return (
@@ -30,6 +89,19 @@ const AddCar = () => {
       />
 
       <form onSubmit={handleSubmit} className="space-y-6 bg-gray-900 shadow-lg rounded-2xl p-6 mt-6">
+        
+        {/* Error and Success Messages */}
+        {error && (
+          <div className="p-4 bg-red-500/10 border border-red-500/20 rounded-lg text-red-400">
+            {error}
+          </div>
+        )}
+        
+        {success && (
+          <div className="p-4 bg-green-500/10 border border-green-500/20 rounded-lg text-green-400">
+            {success}
+          </div>
+        )}
         {/* Upload Image */}
         <div className="flex flex-col items-center">
           <label htmlFor="car-image" className="cursor-pointer">
@@ -110,26 +182,31 @@ const AddCar = () => {
         <div className="flex gap-4">
           <button
             type="submit"
-            className="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-6 py-2 rounded-xl"
+            disabled={loading}
+            className="bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white font-semibold px-6 py-2 rounded-xl"
           >
-            Add Car
+            {loading ? 'Adding Car...' : 'Add Car'}
           </button>
           <button
             type="reset"
-            onClick={() =>
+            onClick={() => {
               setCar({
                 brand: '',
                 model: '',
-                year: 0,
-                pricePerDay: 0,
+                year: '',
+                pricePerDay: '',
                 category: '',
                 transmission: '',
                 fuel_type: '',
-                seating_capacity: 0,
+                seating_capacity: '',
                 location: '',
                 description: '',
+                isAvailable: true,
               })
-            }
+              setImage(null)
+              setError('')
+              setSuccess('')
+            }}
             className="bg-gray-700 hover:bg-gray-600 text-white font-medium px-6 py-2 rounded-xl"
           >
             Reset
